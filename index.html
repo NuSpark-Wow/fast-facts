@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fast Facts | Learn...Wow!</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--c1:#3a4652;--c2:#1c242c;--gold:#f0b13c;--box:#141a20;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Inter',system-ui,sans-serif;background:transparent}
+  .wg{max-width:1000px;margin:0 auto;border-radius:28px;padding:30px 22px 28px;text-align:center;color:#fff;
+      background:linear-gradient(180deg,var(--c1) 0%,var(--c2) 100%)}
+  .kick{color:var(--gold);font-weight:600;letter-spacing:.22em;font-size:13px;margin-bottom:12px;text-transform:uppercase}
+  h1{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:clamp(32px,8vw,52px);margin:0 0 8px;line-height:1.1}
+  .sub{font-family:'Fraunces',Georgia,serif;color:var(--gold);font-weight:600;font-size:clamp(18px,4.5vw,24px);margin:0 0 10px}
+  .lead{margin:0 auto;max-width:620px;font-size:clamp(15px,3.8vw,18px);color:#eef0f2}
+  .lead b{color:var(--gold)}
+  .mrp{width:170px;height:auto;display:block;margin:14px auto 6px}
+  .bar{display:flex;align-items:center;border:2px solid var(--gold);border-radius:999px;background:var(--box);padding:6px;margin-top:8px}
+  .bar input{flex:1;min-width:0;background:transparent;border:none;outline:none;color:#fff;font-size:18px;padding:10px 14px;font-family:inherit}
+  .btn{border:none;cursor:pointer;font-family:inherit;font-weight:700}
+  .go{background:var(--gold);color:#1b1b1b;border-radius:999px;padding:12px 24px;font-size:17px;white-space:nowrap}
+  .go:hover{filter:brightness(1.08)}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;text-align:left}
+  .fields label{display:block;font-size:13px;font-weight:700;color:var(--gold);margin:0 0 5px 8px}
+  .fields input{width:100%;background:var(--box);border:2px solid var(--gold);border-radius:999px;color:#fff;font-size:17px;padding:11px 16px;outline:none;font-family:inherit}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .two .go{width:100%}
+  .ghost{background:transparent;border:2px solid var(--gold)!important;color:var(--gold)}
+  .chipsrow{display:flex;gap:10px;margin-top:10px}
+  .pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25)!important;color:#fff;border-radius:999px;padding:7px 16px;font-size:14px}
+  .pill.active{background:var(--gold);color:#1b1b1b}
+  .chips{display:none;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:flex-start}
+  .chips span{background:#fff;color:#222;border-radius:999px;padding:4px 11px;font-weight:700;font-size:13px;cursor:pointer}
+  .chips span:after{content:" ✕";color:#c0392b}
+  .try{margin-top:12px;font-size:15px;color:#e3e6e8}
+  .try a{color:var(--gold);text-decoration:underline;text-underline-offset:4px;cursor:pointer;margin:0 3px}
+  .loading{display:none;color:var(--gold);font-weight:700;margin-top:16px}
+  .loading .spin{display:inline-block;animation:wob 1s ease-in-out infinite}
+  @keyframes wob{0%,100%{transform:rotate(-15deg)}50%{transform:rotate(20deg)}}
+  .err{display:none;background:#fff3f2;color:#8a1c1c;border-radius:14px;padding:11px 14px;margin-top:14px;font-weight:600;text-align:left}
+  .card{display:none;background:#fffaf0;color:#222;border-radius:18px;margin-top:16px;padding:18px 20px;text-align:left;border-top:6px solid var(--gold)}
+  .card h2{font-family:'Fraunces',Georgia,serif;color:var(--c2);margin:0;font-size:30px}
+  .card h3{margin:16px 0 6px;font-size:12.5px;text-transform:uppercase;letter-spacing:1.5px;color:var(--c1)}
+  .card p{margin:0;line-height:1.6;font-size:16px}
+  .card b{color:var(--c2)}
+  .controls{display:none;gap:7px;margin-top:14px;flex-wrap:wrap;justify-content:center}
+  .controls .btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:13px;padding:7px 12px;border-radius:999px}
+  .controls .btn:hover{background:rgba(255,255,255,.22)}
+  .bar,.fields,.chipsrow,.chips,.two,.card,.err{max-width:760px;margin-left:auto;margin-right:auto}
+  @media(max-width:600px){.fields{grid-template-columns:1fr}.go{padding:11px 18px;font-size:16px}}
+
+  .fact{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid #e6e0d2;border-radius:12px;padding:11px 13px;margin-top:8px}
+  .num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#1b1b1b;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .fact p{font-size:16px;line-height:1.6;margin:0}
+  .topic{color:#5f6b75;font-size:14px;margin-top:2px}
+  .morerow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .morerow .go{width:100%;font-size:15px;text-align:center;text-decoration:none;display:block}
+  .morerow .ghost{color:var(--c2)}
+</style>
+</head>
+<body>
+<div class="wg">
+  <div class="kick">Learn...Wow! Fast Facts</div>
+  <h1>Fast Facts</h1>
+  <p class="sub">Three facts. Ten seconds. Wow.</p>
+  <p class="lead"><b>Pick a category, a subject, or both</b>, or leave them blank and let us surprise you.</p>
+  <svg class="mrp" viewBox="0 0 170 150" xmlns="http://www.w3.org/2000/svg" aria-label="Cartoon Mr. Paul">
+  <path d="M22 150 Q22 104 72 98 Q122 104 122 150 Z" fill="#1d1d22"/>
+  <path d="M58 99 L72 122 L86 99 Z" fill="#a9c8ec"/>
+  <path d="M70 104 L74 104 L75 120 L72 124 L69 120 Z" fill="#1d1d22"/>
+  <path d="M40 118 Q48 126 56 140 M104 118 Q96 126 88 140" stroke="#33333a" stroke-width="1.5" fill="none"/>
+  <ellipse cx="72" cy="94" rx="11" ry="7" fill="#f3c6a6"/>
+  <ellipse cx="38" cy="60" rx="6" ry="9" fill="#f3c6a6"/><ellipse cx="106" cy="60" rx="6" ry="9" fill="#f3c6a6"/>
+  <ellipse cx="72" cy="56" rx="32" ry="37" fill="#f6cfb3"/>
+  <path d="M41 62 Q36 36 50 26 Q44 40 46 60 Z" fill="#e7e7ea" stroke="#c9c9cf"/>
+  <path d="M103 62 Q108 36 94 26 Q100 40 98 60 Z" fill="#e7e7ea" stroke="#c9c9cf"/>
+  <path d="M50 26 Q72 14 94 26 Q72 21 50 26 Z" fill="#ececef"/>
+  <path d="M56 24 Q72 30 88 24" stroke="#d4d4da" fill="none"/>
+  <rect x="46" y="49" width="22" height="15" rx="4" fill="#eef4fb" stroke="#4a4a52" stroke-width="3"/>
+  <rect x="76" y="49" width="22" height="15" rx="4" fill="#eef4fb" stroke="#4a4a52" stroke-width="3"/>
+  <path d="M68 55 L76 55" stroke="#4a4a52" stroke-width="3"/>
+  <circle cx="57" cy="57" r="2.6" fill="#2b2b30"/><circle cx="87" cy="57" r="2.6" fill="#2b2b30"/>
+  <path d="M50 45 q7-3 13 0 M81 45 q7-3 13 0" stroke="#bdbdc4" stroke-width="2" fill="none"/>
+  <path d="M72 60 q-4 9 1 11" stroke="#d99a7b" stroke-width="1.6" fill="none"/>
+  <circle cx="51" cy="73" r="5" fill="#f2a3a0" opacity=".55"/><circle cx="93" cy="73" r="5" fill="#f2a3a0" opacity=".55"/>
+  <path d="M60 78 Q72 88 84 78" stroke="#8a3b2f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <path d="M112 122 Q124 112 128 98" stroke="#1d1d22" stroke-width="11" fill="none" stroke-linecap="round"/>
+  <g>
+    <circle cx="138" cy="62" r="20" fill="#ffd45c" stroke="#e2a72e" stroke-width="3"/>
+    <path d="M131 66 l4 -8 l3 6 l3 -6 l4 8" stroke="#c97b00" stroke-width="2" fill="none"/>
+    <rect x="129" y="80" width="18" height="12" rx="2" fill="#9aa3ad" stroke="#6c757d"/>
+    <path d="M138 34 v-8 M162 62 h8 M114 62 h-8 M155 45 l6 -6 M121 45 l-6 -6" stroke="#ffd45c" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <circle cx="129" cy="98" r="7" fill="#f6cfb3"/>
+</svg>
+  <div class="fields">
+    <div><label for="catIn">Category (optional)</label><input id="catIn" type="text" autocomplete="off" maxlength="40"></div>
+    <div><label for="subIn">Subject (optional)</label><input id="subIn" type="text" autocomplete="off" maxlength="60"></div>
+  </div>
+  <div class="chipsrow">
+    <button class="btn pill" id="eraseBtn">⌫ Erase</button>
+    <button class="btn pill" id="clearBtn">✕ Clear</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="try">Try: <a data-c="History" data-s="Ben Franklin">History + Ben Franklin</a> · <a data-c="Animals" data-s="">Animals</a> · <a data-c="" data-s="the Titanic">the Titanic</a></div>
+  <div class="two">
+    <button class="btn go" id="factsBtn">Get My Facts</button>
+    <button class="btn go ghost" id="surpriseBtn">✨ Surprise Me</button>
+  </div>
+  <div class="loading" id="loading"><span class="spin">💡</span> Digging up something good…</div>
+  <div class="err" id="err"></div>
+  <div class="card" id="card"></div>
+  <div class="controls" id="controls">
+    <button class="btn" id="readBtn">🔊 Read It to Me</button>
+    <button class="btn" id="stopBtn">⏹ Stop</button>
+    <button class="btn" id="pauseBtn">⏸ Pause</button>
+    <button class="btn" id="restartBtn">↻ Restart</button>
+    <button class="btn" id="closeBtn">✕ Close</button>
+    <button class="btn" id="backBtn">⟲ Back to Start</button>
+  </div>
+</div>
+<script>const HEIGHT_MSG = "lwff-height";
+const $ = id => document.getElementById(id);
+const esc = s => (s || "").toString().replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(.+?)\*/g, "<i>$1</i>");
+const plain = s => (s || "").replace(/\*+/g, "");
+let paused = false;
+function speak(text){
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel(); paused = false; $("pauseBtn").textContent = "⏸ Pause";
+  const u = new SpeechSynthesisUtterance(text); u.rate = 0.95; speechSynthesis.speak(u);
+}
+function hush(){ if ("speechSynthesis" in window) speechSynthesis.cancel(); paused = false; $("pauseBtn").textContent = "⏸ Pause"; }
+$("stopBtn").onclick = hush;
+$("pauseBtn").onclick = () => {
+  if (!("speechSynthesis" in window)) return;
+  if (paused) { speechSynthesis.resume(); paused = false; $("pauseBtn").textContent = "⏸ Pause"; }
+  else if (speechSynthesis.speaking) { speechSynthesis.pause(); paused = true; $("pauseBtn").textContent = "▶ Resume"; }
+};
+/* Erase (tap a word to erase it) and Clear for every text box */
+let activeBox = null;
+function drawChips(){
+  const box = $("chips"); box.innerHTML = "";
+  if (!activeBox) return;
+  const arr = activeBox.value.trim().split(/\s+/).filter(Boolean);
+  arr.forEach((w, i) => {
+    const s = document.createElement("span"); s.textContent = w;
+    s.onclick = () => { arr.splice(i, 1); activeBox.value = arr.join(" "); drawChips(); };
+    box.appendChild(s);
+  });
+}
+document.querySelectorAll("input[type=text]").forEach(inp => {
+  inp.addEventListener("focus", () => { activeBox = inp; if ($("chips").style.display === "flex") drawChips(); });
+  inp.addEventListener("input", () => { if ($("chips").style.display === "flex") drawChips(); });
+});
+activeBox = document.querySelector("input[type=text]");
+$("eraseBtn").onclick = () => {
+  const on = $("chips").style.display !== "flex";
+  $("chips").style.display = on ? "flex" : "none";
+  $("eraseBtn").classList.toggle("active", on);
+  if (on) drawChips();
+};
+$("clearBtn").onclick = () => { document.querySelectorAll("input[type=text]").forEach(i => i.value = ""); drawChips(); activeBox && activeBox.focus(); };
+function showErr(m){ $("err").textContent = m; $("err").style.display = "block"; }
+function sendHeight(){
+  requestAnimationFrame(() => {
+    const el = document.querySelector(".wg");
+    const h = Math.ceil(el ? el.getBoundingClientRect().height : document.body.scrollHeight);
+    try { window.parent.postMessage({ type: HEIGHT_MSG, h }, "*"); } catch (e) {}
+  });
+}
+if (window.ResizeObserver) { try { new ResizeObserver(sendHeight).observe(document.querySelector(".wg")); } catch (e) {} }
+window.addEventListener("load", sendHeight);
+window.addEventListener("resize", sendHeight);
+function resetView(){
+  hush(); $("card").style.display = "none"; $("controls").style.display = "none"; $("err").style.display = "none";
+  $("chips").style.display = "none"; $("eraseBtn").classList.remove("active");
+}
+
+const API = "/api/fast-facts";
+const cat = $("catIn"), sub = $("subIn");
+let last = { category:"", subject:"", surprise:false }, lastData = null, seen = [];
+document.querySelectorAll(".try a").forEach(a => a.onclick = () => { cat.value = a.dataset.c; sub.value = a.dataset.s; go(false, true); });
+async function go(surprise, fresh){
+  if (fresh !== false) seen = [];
+  last = surprise ? { category:"", subject:"", surprise:true } : { category:cat.value.trim(), subject:sub.value.trim(), surprise:!cat.value.trim() && !sub.value.trim() };
+  if (surprise) { cat.value = ""; sub.value = ""; }
+  fetchFacts();
+}
+async function fetchFacts(){
+  resetView(); $("loading").style.display = "block";
+  try {
+    const r = await fetch(API, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ ...last, avoid: seen.slice(-12) }) });
+    const d = await r.json(); $("loading").style.display = "none";
+    if (!r.ok || d.error) throw new Error(d.error || "Something went wrong.");
+    if (d.valid === false) { showErr(d.message || "Try a different category or subject."); return; }
+    lastData = d; (d.facts || []).forEach(f => seen.push(plain(f).slice(0, 90))); render(d);
+  } catch (e) { $("loading").style.display = "none"; showErr(e.message || "Our fact finder hit a snag. Please try again."); }
+}
+$("factsBtn").onclick = () => go(false);
+$("surpriseBtn").onclick = () => go(true);
+[cat, sub].forEach(i => i.addEventListener("keydown", e => { if (e.key === "Enter") go(false); }));
+function render(d){
+  const facts = (d.facts || []).slice(0,3);
+  $("card").innerHTML = `
+    <h2>${esc(d.title || "Fast Facts")}</h2>
+    ${d.topic ? `<div class="topic">${esc(d.topic)}</div>` : ""}
+    ${facts.map((f,i) => `<div class="fact"><div class="num">${i+1}</div><p>${fmt(f)}</p></div>`).join("")}
+    <div class="morerow">
+      <button class="btn go" id="moreBtn">3 More</button>
+      <a class="btn go ghost" id="jtfLink" href="https://nusparklearnwow.com/just-the-facts/" target="_top">Want more? Just the Facts →</a>
+    </div>`;
+  $("card").style.display = "block"; $("controls").style.display = "flex";
+  $("moreBtn").onclick = () => fetchFacts();
+}
+$("readBtn").onclick = () => { if (lastData) speak((lastData.title || "") + ". " + (lastData.facts || []).map((f,i) => "Fact " + (i+1) + ". " + plain(f)).join(" ")); };
+$("restartBtn").onclick = () => { seen = []; fetchFacts(); };
+$("closeBtn").onclick = () => { hush(); $("card").style.display = "none"; $("controls").style.display = "none"; };
+$("backBtn").onclick = () => { resetView(); cat.value = ""; sub.value = ""; lastData = null; seen = []; cat.focus(); };
+</script>
+</body>
+</html>
