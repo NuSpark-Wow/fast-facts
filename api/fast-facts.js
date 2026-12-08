@@ -35,6 +35,45 @@ async function underLimit(req) {
   } catch (e) { return true; }
 }
 
+
+function parseJSON(text) {
+  text = (text || "").replace(/```json|```/gi, "").trim();
+  const s = text.indexOf("{"), e = text.lastIndexOf("}");
+  if (s < 0 || e < 0) throw new Error("no json");
+  let body = text.slice(s, e + 1).replace(/,\s*([}\]])/g, "$1");
+  return JSON.parse(body);
+}
+
+// Asks Claude, and tries a second time if the first answer can't be read
+async function askClaude(system, content, maxTokens, temperature) {
+  let lastErr;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const body = {
+        model: MODEL,
+        max_tokens: maxTokens,
+        system: system + (attempt ? "\n\nIMPORTANT: Reply with valid JSON only. No text before or after it." : ""),
+        messages: [{ role: "user", content }]
+      };
+      if (temperature !== undefined) body.temperature = temperature;
+      const r = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: {
+          "x-api-key": process.env.ANTHROPIC_API_KEY,
+          "anthropic-version": "2023-06-01",
+          "content-type": "application/json"
+        },
+        body: JSON.stringify(body)
+      });
+      const data = await r.json();
+      if (!r.ok) { lastErr = new Error("api " + r.status + " " + JSON.stringify(data).slice(0, 300)); continue; }
+      const text = (data.content || []).map(b => b.text || "").join("");
+      return parseJSON(text);
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr;
+}
+
 const SYSTEM = `You are the Learn...Wow! Fast Facts finder for an adult learning site that also welcomes families.
 Give exactly 3 short, surprising, TRUE facts. Reply with ONLY a JSON object, no other text:
 
@@ -79,31 +118,10 @@ export default async function handler(req, res) {
   if (avoid.length) ask += `\n\nAlready shown (do not repeat):\n- ${avoid.join("\n- ")}`;
 
   try {
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "x-api-key": process.env.ANTHROPIC_API_KEY,
-        "anthropic-version": "2023-06-01",
-        "content-type": "application/json"
-      },
-      body: JSON.stringify({
-        model: MODEL,
-        max_tokens: 700,
-        temperature: 1,
-        system: SYSTEM,
-        messages: [{ role: "user", content: ask }]
-      })
-    });
-    const data = await r.json();
-    if (!r.ok) {
-      console.error("Anthropic error", data);
-      return res.status(502).json({ error: "Our fact finder hit a snag. Please try again." });
-    }
-    let text = (data.content || []).map(x => x.text || "").join("").trim();
-    const s = text.indexOf("{"), e = text.lastIndexOf("}");
-    return res.status(200).json(JSON.parse(text.slice(s, e + 1)));
+    const result = await askClaude(SYSTEM, ask, 900, 1);
+    return res.status(200).json(result);
   } catch (err) {
-    console.error(err);
+    console.error("Fast Facts error", err);
     return res.status(500).json({ error: "Our fact finder hit a snag. Please try again." });
   }
 }
